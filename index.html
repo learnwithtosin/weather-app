@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weather App</title>
+    <link rel="stylesheet" href="src/output.css" />
+</head>
+
+<body
+    class="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-300 via-blue-500 to-blue-900 px-4 py-10">
+    <div
+        class="card w-full max-w-md bg-white/15 backdrop-blur-lg border border-white/20 shadow-2xl rounded-3xl p-6 md:p-8 text-white">
+        <div class="search flex items-center gap-3">
+            <input type="text" placeholder="Enter city name..."
+                class="flex-1 bg-white/80 text-gray-700 placeholder:text-gray-500 rounded-2xl py-3 px-5 outline-none border border-transparent focus:border-white focus:ring-2 focus:ring-white/40 transition duration-300" />
+            <button
+                class="bg-white w-12 h-12 rounded-full flex items-center justify-center hover:scale-105 transition duration-300 shadow-md">
+                <img src="images/search.png" class="w-5 h-5" alt="">
+            </button>
+        </div>
+
+        <div class="error hidden mt-3 bg-red-500/20 border border-red-300 text-red-100 px-4 py-2 rounded-xl text-sm">
+            <p>Invalid city name</p>
+        </div>
+
+        <div class="weather flex flex-col items-center text-center mt-8">
+            <img src="images/rain.png" alt="" class="weather-icon w-28 md:w-32 drop-shadow-lg">
+            <h1 class="temp text-6xl md:text-7xl font-black mt-4">22°C</h1>
+            <h2 class="city text-3xl font-bold mt-2">Abuja</h2>
+            <div class="details w-full mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="col flex items-center gap-4 bg-white/10 rounded-2xl p-4 border border-white/10">
+                    <img src="images/humidity.png" alt="" class="w-13">
+                    <div class="text-left">
+                        <p class="humidity text-2xl font-bold">50%</p>
+                        <p class="text-sm opacity-80">Humidity</p>
+                    </div>
+                </div>
+
+                <div class="col flex items-center gap-4 bg-white/10 rounded-2xl p-4 border border-white/10 min-w-0">
+                    <img src="images/wind.png" alt="" class="w-13">
+                    <div class="text-left">
+                        <p class="wind text-xl md:text-2xl font-bold break-words">
+                            12 km/h
+                        </p>
+                        <p class="text-sm opacity-80">Wind Speed</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const apiKey = "44107e6d3a90e24b4338f26617fc952b"
+        const apiUrl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q="
+
+        const searchBox = document.querySelector(".search input")
+        const searchBtn = document.querySelector(".search button")
+
+        const weatherIcon = document.querySelector(".weather-icon")
+
+        function checkWeather(city) {
+
+            fetch(apiUrl + city + `&appid=${apiKey}`, {
+                method: "GET"
+            })
+
+                .then(response => {
+
+                    if (response.status == 404) {
+
+                        document.querySelector(".error").style.display = "block"
+                        document.querySelector(".weather").style.display = "none"
+
+                    } else {
+
+                        document.querySelector(".error").style.display = "none"
+                        document.querySelector(".weather").style.display = "flex"
+
+                        response
+                            .json()
+
+                            .then((data) => {
+
+                                console.log(data)
+
+                                let cityWeather = document.querySelector(".city")
+                                cityWeather.innerHTML = data.name
+
+                                let cityTemp = document.querySelector(".temp")
+                                cityTemp.innerHTML = Math.round(data.main.temp) + "°C"
+
+                                let cityHum = document.querySelector(".humidity")
+                                cityHum.innerHTML = data.main.humidity + "%"
+
+                                let cityWind = document.querySelector(".wind")
+                                cityWind.innerHTML = data.wind.speed + "km/h"
+
+
+                                if (data.weather[0].main == "Clouds") {
+                                    weatherIcon.src = "images/clouds.png"
+                                }
+                                else if (data.weather[0].main == "Rain") {
+                                    weatherIcon.src = "images/rain.png"
+                                }
+                                else if (data.weather[0].main == "Clear") {
+                                    weatherIcon.src = "images/clear.png"
+                                }
+                                else if (data.weather[0].main == "Drizzle") {
+                                    weatherIcon.src = "images/drizzle.png"
+                                }
+                                else if (data.weather[0].main == "Mist") {
+                                    weatherIcon.src = "images/mist.png"
+                                }
+
+                            })
+
+                    }
+
+                })
+
+        }
+
+        searchBtn.addEventListener("click", () => {
+            checkWeather(searchBox.value)
+        })
+
+        searchBox.addEventListener("keypress", (e) => {
+
+            if (e.key == "Enter") {
+                checkWeather(searchBox.value)
+            }
+
+        })
+
+    </script>
+
+</body>
+
+</html>
